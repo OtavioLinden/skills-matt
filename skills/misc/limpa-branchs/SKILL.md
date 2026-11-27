@@ -32,7 +32,7 @@ Mostre ao usuário a lista do que sai, agrupada por repo, e os motivos do que fi
 node <base da skill>/limpa.mjs aplicar <plano.json>
 ```
 
-O script rechecha cada item antes de apagar (estado pode ter mudado desde o plano) e pula o que deixou de qualificar. Para cada worktree que sai: copia os arquivos que só existem nela (untracked e `.scratch/`) para `~/.limpa-branchs/<repo>/<worktree>-<data>/`, remove os containers montados nela e só então remove a worktree.
+O script rechecha cada item antes de apagar (estado pode ter mudado desde o plano) e pula o que deixou de qualificar. Para cada worktree que sai: copia os arquivos que só existem nela (untracked e `.scratch/`) para `~/.limpa-branchs/<repo>/<worktree>-<data>/`, remove os containers montados nela e só então remove a worktree. O mesmo vale para o resto no Orca: entrada cuja pasta deixou de ser worktree (a exclusão pelo Orca dá "Falha ao excluir" porque algo, em geral o container do app, recriou arquivo nela). Ali a pasta inteira é arquivada antes de sair.
 
 Hook do projeto barrando um delete (branch protegida, autoria) é a trava funcionando: reporte o item e siga.
 

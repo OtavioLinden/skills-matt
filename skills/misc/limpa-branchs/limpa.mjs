@@ -95,6 +95,35 @@ function containersEm(wt) {
   }).filter((c) => c.fontes.some((f) => f === wt || f.startsWith(wt + path.sep)))
 }
 
+// Orca entries of this repo whose folder is no longer a Git worktree (git removed it, something rewrote files there).
+function orfasOrca(repo, wts) {
+  if (!tem('orca')) return []
+  const out = run('orca', ['worktree', 'list', '--json'], { ok: true })
+  let lista
+  try { lista = JSON.parse(out).result.worktrees } catch { return [] }
+  const principal = lista.find((w) => w.path === repo && w.isMainWorktree)
+  if (!principal) return []
+  const caminhos = new Set(wts.map((w) => w.path))
+  return lista
+    .filter((w) => w.repoId === principal.repoId && !w.isMainWorktree && !caminhos.has(w.path) && !String(w.id).includes('::workspace:'))
+    .map((w) => ({ id: w.id, path: w.path, nome: w.displayName }))
+}
+
+// Every file left in an orphan folder (it is not a worktree anymore, so all of it is archived).
+function arquivosDe(dir) {
+  if (!fs.existsSync(dir)) return []
+  return fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile())
+    .map((f) => path.relative(dir, path.join(f.parentPath ?? f.path, f.name)))
+}
+
+function arquivar(origem, arquivos, dest) {
+  for (const rel of arquivos) {
+    fs.mkdirSync(path.dirname(path.join(dest, rel)), { recursive: true })
+    fs.copyFileSync(path.join(origem, rel), path.join(dest, rel))
+  }
+}
+
 // ── checks ───────────────────────────────────────────────────────────────────
 
 function contexto(repo) {
@@ -170,7 +199,11 @@ function planejar(raiz) {
   for (const repo of reposDe(raiz)) {
     const ctx = contexto(repo)
     const wts = worktrees(repo)
-    const item = { repo, bases: ctx.bases, worktrees: [], locais: [], remotas: [] }
+    const item = { repo, bases: ctx.bases, worktrees: [], orfas: [], locais: [], remotas: [] }
+    for (const o of orfasOrca(repo, wts)) {
+      const viva = vivas.some((p) => p === o.path || p.startsWith(o.path + path.sep))
+      item.orfas.push({ ...o, apaga: !viva, motivo: viva ? 'sessão ou terminal aberto nela' : null, arquivar: arquivosDe(o.path), containers: viva ? [] : containersEm(o.path) })
+    }
 
     const saem = new Set()
     for (const wt of wts.slice(1)) {
@@ -201,7 +234,7 @@ function resumir(plano, verbose) {
   const linhas = []
   for (const r of plano.repos) {
     linhas.push(`## ${path.basename(r.repo)} (base: ${r.bases.join(', ') || 'nenhuma — nada sai'})`)
-    for (const [rotulo, lista, nome] of [['Worktrees', r.worktrees, (w) => `${path.basename(w.path)} [${w.branch ?? '—'}]`], ['Branches locais', r.locais, (b) => b.nome], ['Branches no GitHub', r.remotas, (b) => b.nome]]) {
+    for (const [rotulo, lista, nome] of [['Worktrees', r.worktrees, (w) => `${path.basename(w.path)} [${w.branch ?? '—'}]`], ['Restos no Orca (pasta que não é mais worktree)', r.orfas ?? [], (o) => o.nome], ['Branches locais', r.locais, (b) => b.nome], ['Branches no GitHub', r.remotas, (b) => b.nome]]) {
       const sai = lista.filter((x) => x.apaga)
       const fica = lista.filter((x) => !x.apaga && !(x.motivo === 'branch base'))
       linhas.push(`${rotulo}: ${sai.length} saem, ${fica.length} ficam`)
@@ -238,10 +271,7 @@ function aplicar(arquivoPlano) {
       const arquivos = soDaWorktree(r.repo, w.path)
       if (arquivos.length) {
         const dest = path.join(ARQUIVO, path.basename(r.repo), `${path.basename(w.path)}-${carimbo}`)
-        for (const rel of arquivos) {
-          fs.mkdirSync(path.dirname(path.join(dest, rel)), { recursive: true })
-          fs.copyFileSync(path.join(w.path, rel), path.join(dest, rel))
-        }
+        arquivar(w.path, arquivos, dest)
         feito.push(`arquivou ${arquivos.length} arquivo(s) de ${path.basename(w.path)} em ${dest}`)
       }
       for (const c of containersEm(w.path)) {
@@ -253,6 +283,28 @@ function aplicar(arquivoPlano) {
       feito.push(`removeu worktree ${path.basename(w.path)}`)
     }
     gitOk(r.repo, 'worktree', 'prune')
+
+    const orfasAgora = orfasOrca(r.repo, worktrees(r.repo))
+    for (const o of (r.orfas ?? []).filter((x) => x.apaga)) {
+      const ainda = orfasAgora.find((a) => a.id === o.id)
+      const motivo = !ainda ? 'não está mais no Orca' : vivas.some((p) => p === o.path || p.startsWith(o.path + path.sep)) ? 'sessão ou terminal aberto nela' : null
+      if (motivo !== null) { pulado.push(`resto ${o.nome}: ${motivo}`); continue }
+      const arquivos = arquivosDe(o.path)
+      if (arquivos.length) {
+        const dest = path.join(ARQUIVO, path.basename(r.repo), `${path.basename(o.path)}-${carimbo}`)
+        arquivar(o.path, arquivos, dest)
+        feito.push(`arquivou ${arquivos.length} arquivo(s) de ${o.nome} em ${dest}`)
+      }
+      for (const c of containersEm(o.path)) {
+        run('docker', ['rm', '-f', c.id]) // container only; volumes are never removed
+        feito.push(`removeu container ${c.nome}`)
+      }
+      fs.rmSync(o.path, { recursive: true, force: true })
+      // A failed removal from the Orca UI pins its branch choice; retry with the other one. The branch is already gone from git.
+      const rm = (...extra) => run('orca', ['worktree', 'rm', '--worktree', `id:${o.id}`, ...extra, '--json'], { ok: true })
+      if (rm() === null && rm('--delete-branch') === null) { pulado.push(`resto ${o.nome}: pasta apagada, mas o Orca recusou tirar a entrada`); continue }
+      feito.push(`tirou ${o.nome} do Orca`)
+    }
 
     const emUso = new Set(worktrees(r.repo).map((w) => w.branch).filter(Boolean))
     for (const b of r.locais.filter((x) => x.apaga)) {
