@@ -73,7 +73,7 @@ Mostre a proposta e peça uma aprovação. O usuário pode cortar área, trocar 
 
 Nos dois casos:
 
-- construa em worktree própria e, ao levar para a base, deixe como estava o que outra sessão tem sem commit;
+- construa em worktree própria e, ao levar para a base, deixe como estava o que outra sessão tem sem commit. Antes de publicar a partir do checkout principal, confirme que os arquivos tocados estão no disco byte a byte como no git: fim de linha e bit de execução mudam no caminho;
 - antes de entregar, rode cada check no projeto inteiro uma vez e feche a lista de exceções dele. Custo de check se mede rodando em algumas páginas ou arquivos, nunca se estima por um só.
 
 A correção do código antigo que viola as regras é outra rodada, depois do kit na base: em lotes por regra, cada correção tirando o seu item da lista de exceções. A exceção é a categoria que o usuário decide na hora e cabe num commit: ela sai junto.
