@@ -31,13 +31,15 @@ Pronto quando cada item acima tem um valor com a origem ao lado, numa tabela que
 | **PADRÃO** | app com framework e testes | o ENXUTO, mais regras por área, rule por path, skill de procedimento nas áreas de risco, testes de arquitetura, seções novas no spec |
 | **COMPLETO** | app em produção com agentes abrindo PR, ou que guarda dinheiro ou dado de terceiro | o PADRÃO, mais lentes de revisão, carimbo e hook antes da PR, backtest |
 
-Projeto entre dois tiers: uma pergunta ao usuário, com a sua recomendação. Camada acima do tier é custo de manutenção sem evidência que a pague.
+O tier segue o portão, não só o risco: sem PR não existe carimbo nem hook de PR, por mais dinheiro que o projeto mova. Projeto entre dois tiers: uma pergunta ao usuário, com a sua recomendação. Camada acima do tier é custo de manutenção sem evidência que a pague.
 
 ## 3. Colher a evidência
 
 Fontes, da mais forte para a mais fraca: auditoria ou review externo, issues de bug, doc de riscos do projeto, commits `fix` e `revert` do histórico, incidente que o usuário contar.
 
 Conte antes de dimensionar. Depois monte uma linha por item: o que quebrou, a etapa do fluxo que devia ter pego (desenho, escrita, teste, revisão, checagem), e o mecanismo que pegaria. Agrupe por **área** (o tipo de arquivo ou de operação onde o defeito mora), não por severidade.
+
+Número que vai para a proposta sai de um protótipo do próprio check (o mesmo parser, a mesma regra), rodado no projeto inteiro. Contagem de script descartável erra, e o usuário decide em cima dela.
 
 Pronto quando todo item está em exatamente uma linha e nenhuma área proposta existe sem item que a sustente.
 
@@ -46,6 +48,8 @@ Projeto sem histórico: o padrão começa só pelas ferramentas determinísticas
 ## 4. Separar decisão de regra
 
 Item da evidência que é escolha entre alternativas viáveis (estrutura de pastas, idioma do código, onde mora a autorização) vira pergunta ao usuário, com recomendação. A regra daquela área só é escrita depois da decisão registrada, em ADR quando o projeto usa. O que a decisão deixar em aberto fica como pendência nomeada, e quem implementa não decide.
+
+Toda pergunta de decisão leva um exemplo do próprio projeto (print, trecho, página). O mesmo vale quando um check acusa algo que a regra escrita não deixa claro: mostre o caso e pergunte.
 
 ## 5. Desenhar o kit
 
@@ -60,11 +64,16 @@ A proposta é uma tabela: camada, o que entra, onde mora no projeto, como se pro
 
 ## 6. Aprovar
 
-Mostre a proposta e peça uma aprovação. O usuário pode cortar área, trocar tier e vetar check.
+Mostre a proposta e peça uma aprovação. O usuário pode cortar área, trocar tier e vetar check. Na mesma pergunta: no portão, a checagem **barra** ou só **avisa**?
 
 ## 7. Entregar
 
 - **ENXUTO:** construa direto, na ordem de `CAMADAS.md`. Prove a checagem por mutação: introduza uma violação, cole a saída vermelha, reverta, cole a verde.
 - **PADRÃO e COMPLETO:** chame a Skill tool com `to-spec`. O spec leva as decisões aprovadas, os seams de prova de `CAMADAS.md` e a ordem de construção. Feche dizendo ao usuário para digitar `/to-tickets` e depois `/implement-spec`.
 
-A correção do código antigo que viola as regras é outra rodada, depois do kit na base: em lotes por regra, cada correção tirando o seu item da lista de exceções.
+Nos dois casos:
+
+- construa em worktree própria e, ao levar para a base, deixe como estava o que outra sessão tem sem commit;
+- antes de entregar, rode cada check no projeto inteiro uma vez e feche a lista de exceções dele. Custo de check se mede rodando em algumas páginas ou arquivos, nunca se estima por um só.
+
+A correção do código antigo que viola as regras é outra rodada, depois do kit na base: em lotes por regra, cada correção tirando o seu item da lista de exceções. A exceção é a categoria que o usuário decide na hora e cabe num commit: ela sai junto.

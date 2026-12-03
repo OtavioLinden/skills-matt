@@ -13,6 +13,8 @@ Cada peça entra pelo gatilho mais barato que ainda a entrega na hora certa. O q
 | Lentes | antes da PR e na revisão | ver `REVISAO.md` | COMPLETO |
 | Hook antes da PR | `gh pr create` | ver `REVISAO.md` | COMPLETO |
 
+Projeto que já lista regras no arquivo sempre carregado: enquanto o portão só avisar, a regra que evita dano continua lá e ganha o ID. O texto migra para o doc do padrão quando o portão passar a barrar.
+
 ## Rule por path: o que foi medido
 
 - O frontmatter leva só `paths:` (lista YAML de globs). Frontmatter inválido faz a rule carregar sempre.

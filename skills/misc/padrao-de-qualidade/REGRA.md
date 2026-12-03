@@ -27,6 +27,8 @@ Um arquivo por área em `docs/padrao/` (ENXUTO: um arquivo só), mais um README 
 | Check | uma linha da checagem única (auditoria de dependência, varredura de segredo) |
 | Lente | revisor que lê o diff contra o texto da regra (só COMPLETO) |
 
+Regra sobre o que a pessoa vê ou faz se verifica no comportamento (a página renderizada, a requisição feita), não no texto do arquivo: a leitura estática só enxerga o formato que conhece. Num projeto, a varredura do `<style>` achou 10 cabeçalhos fixos e o navegador achou 14, porque 4 páginas usavam CSS externo.
+
 Prefira sempre o tipo mais barato que alcança a regra. Regra que nenhum alcança vira decisão do usuário ou fica de fora, e a proposta diz qual ficou.
 
 ## Lista de exceções
@@ -36,7 +38,7 @@ O código antigo que viola uma regra nova entra numa **lista de exceções** den
 - violação fora da lista: código novo fora da regra. Corrige-se o código; a lista não cresce.
 - item da lista que já não viola: alguém corrigiu. Tira-se da lista; ela só diminui.
 
-A mensagem de falha abre com o ID da regra. Para análise estática, o equivalente é o **baseline** da ferramenta: só erro novo reprova.
+A mensagem de falha abre com o ID da regra. Em projeto sem framework de teste, o fechamento nos dois sentidos sai de [`templates/rule_check.py`](templates/rule_check.py). Para análise estática, o equivalente é o **baseline** da ferramenta: só erro novo reprova.
 
 Cada teste de arquitetura se prova **por mutação** antes de valer: vermelho com a lista vazia (as violações reais viram a lista), verde, vermelho com uma violação nova, vermelho com um item corrigido que ficou na lista.
 
