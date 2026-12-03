@@ -45,7 +45,8 @@ Num monorepo de landings (67 páginas, deploy por script), o que a evidência su
 
 - leia a marcação com um parser de HTML, nunca com regex: bloco comentado e conteúdo de `<script>` viram falso achado, e a medição rápida por regex errou os números da proposta;
 - o portão é o script de deploy, que roda o check da página que vai subir;
-- checagem em navegador sem tela custa dezenas de segundos por página: fica sob demanda, por página, fora da checagem rápida.
+- checagem em navegador sem tela custa segundos por página e minutos para o repositório inteiro (67 páginas em 3 larguras: 7 min): fica fora da checagem rápida, mas rode-a inteira uma vez para fechar a lista de exceções;
+- meça antes de estimar: a primeira estimativa (45 min) veio de uma página só, com a subida do navegador dentro.
 
 Regras prováveis: toda imagem com `alt` e dimensões, um `h1` por página, metadados de compartilhamento, script de terceiro declarado, formulário com destino conferido.
 
