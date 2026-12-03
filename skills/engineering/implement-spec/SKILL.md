@@ -1,7 +1,6 @@
 ---
 name: implement-spec
-description: "Implement the result of /to-spec and /to-tickets in code."
-disable-model-invocation: true
+description: Implement a whole spec (the result of to-spec and to-tickets) on one integration branch, with a fresh implementer subagent per ticket. Use when a spec with several tickets is ready to build, when the user asks to implement a spec, or when an orchestrator hands you a spec to carry to a PR; a single ticket goes to implement.
 ---
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
