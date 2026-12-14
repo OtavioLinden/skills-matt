@@ -21,6 +21,8 @@ Leia de arquivo ou comando, nunca de lembrança:
 - o que já checa alguma coisa: lint, tipos, testes, CI, hooks de git, `.claude/` (rules, skills, hooks, agentes), `CLAUDE.md` ou `AGENTS.md`;
 - como o trabalho chega ao ar: PR, push direto ou script de deploy, quem revisa, se o merge publica. Esse é o **portão**: a checagem se pendura nele.
 
+Projeto sem `CLAUDE.md`, ou app com framework sem `docs/codebase/`: chame a Skill tool com `codebase-standard` antes de seguir. O padrão pendura as regras e o parágrafo do tier nesse índice. Volte a este passo quando o relatório dela listar os arquivos criados, e registre-os na tabela.
+
 Pronto quando cada item acima tem um valor com a origem ao lado, numa tabela que vai para o relatório.
 
 ## 2. Escolher o tier
