@@ -1,5 +1,5 @@
 ---
-name: buscar-skill
+name: skill-buscar
 description: Procurar no skills.sh uma skill pública para uma capacidade que falta e sugerir as melhores, sem instalar. Use quando pedirem uma skill para X, ou quando você travar numa tarefa especializada que nenhuma skill instalada cobre.
 ---
 
