@@ -11,6 +11,3 @@ Tools I keep around but rarely use, not promoted in the plugin.
 - **[padrao-de-qualidade](./padrao-de-qualidade/SKILL.md)**: User-invoked. Measures a project (stack, size, bug history), sizes a quality standard for its agents (rules with ID and a verification, one check command, pre-PR review) and hands off the spec to build it.
 - **[skill-buscar](./skill-buscar/SKILL.md)**: Search skills.sh for a public skill covering a missing capability, read the finalists and suggest the best, without installing.
 - **[limpa-branchs](./limpa-branchs/SKILL.md)**: User-invoked cleanup of merged branches (local and GitHub), idle worktrees and their containers on this machine, after one OK on the list.
-- **[ai-seo](./ai-seo/SKILL.md)**: Get cited and recommended in AI answers (ChatGPT, Perplexity, AI Overviews): AEO/GEO, AI visibility, agent-readable sites. From coreyhaines31/marketingskills (MIT).
-- **[schema](./schema/SKILL.md)**: Structured data (schema.org JSON-LD) for rich results and AI understanding. From coreyhaines31/marketingskills (MIT).
-- **[seo-geo](./seo-geo/SKILL.md)**: GEO audit grounded in Google's AI optimization guide, with a 30-day live AI-visibility recheck protocol. From AgriciDaniel/claude-seo (MIT).
